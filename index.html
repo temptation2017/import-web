@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>import-web · 代码导入关系图</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>import-web <span>代码导入关系图</span></h1>
+  <p class="sub">把源码文件夹拖进来，本地画出文件之间谁 import 谁。文件不上传。</p>
+</header>
+
+<main>
+  <section id="drop" class="drop" tabindex="0" aria-label="拖入源码文件夹或文件">
+    <p><strong>拖入一个源码文件夹</strong>（或若干源码文件）到这里</p>
+    <div class="btns">
+      <label class="btn">选择文件夹<input id="pickDir" type="file" webkitdirectory multiple hidden></label>
+      <label class="btn">选择文件<input id="pickFiles" type="file" multiple hidden></label>
+      <button id="loadSample" class="btn primary" type="button">加载示例项目</button>
+    </div>
+    <p class="hint">支持 JS / TS / JSX / TSX / Vue / Svelte、Python、Go、Java / Kotlin、Rust、C / C++。也可以直接把代码粘贴到下面。</p>
+    <details>
+      <summary>或者粘贴代码</summary>
+      <textarea id="paste" rows="8" placeholder="每个文件用一行 // file: 路径 开头，例如：&#10;// file: src/a.js&#10;import b from './b.js'&#10;// file: src/b.js&#10;export default 1"></textarea>
+      <button id="pasteBtn" class="btn" type="button">解析粘贴内容</button>
+    </details>
+  </section>
+
+  <section id="result" hidden>
+    <div class="toolbar">
+      <label>语言
+        <select id="langFilter"><option value="">全部</option></select>
+      </label>
+      <label><input type="checkbox" id="showExternal"> 显示外部依赖（第三方包 / 标准库）</label>
+      <label><input type="checkbox" id="hideIsolated" checked> 隐藏没有引用关系的文件</label>
+      <label>查找 <input type="search" id="search" placeholder="文件名"></label>
+      <button id="exportSvg" class="btn" type="button">导出 SVG</button>
+      <button id="reset" class="btn" type="button">重新选择</button>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="layout">
+      <div class="graphWrap" id="graphWrap">
+        <svg id="graph" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="导入关系图"></svg>
+      </div>
+      <aside id="detail">
+        <h2>详情</h2>
+        <p class="muted">点图里的文件，看它引用了谁、又被谁引用。</p>
+      </aside>
+    </div>
+
+    <div class="panels">
+      <div class="panel">
+        <h2>循环依赖 <span id="cycleCount" class="badge"></span></h2>
+        <div id="cycles"></div>
+      </div>
+      <div class="panel">
+        <h2>被引用最多 <span class="muted small">（扇入）</span></h2>
+        <ol id="fanIn"></ol>
+      </div>
+      <div class="panel">
+        <h2>引用最多 <span class="muted small">（扇出）</span></h2>
+        <ol id="fanOut"></ol>
+      </div>
+      <div class="panel">
+        <h2>外部依赖 <span id="extCount" class="badge"></span></h2>
+        <ol id="externals"></ol>
+      </div>
+    </div>
+
+    <details class="panel">
+      <summary>未能对应到项目文件的相对引用 <span id="unresolvedCount" class="badge"></span></summary>
+      <ul id="unresolved"></ul>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <p>纯前端，所有解析都在浏览器里完成。示例项目是虚构的。</p>
+</footer>
+
+<script src="parser.js"></script>
+<script src="sample-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
